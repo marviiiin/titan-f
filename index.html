@@ -87,7 +87,7 @@
   .side .row { display: flex; gap: 22px; margin: 4px 0 10px; }
   .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 4px; }
   .gallery figure { margin: 0; }
-  .gallery img { width: 100%; aspect-ratio: 640/352; object-fit: cover; border-radius: 8px; display: block; background: var(--panel); }
+  .gallery img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; border-radius: 8px; display: block; background: var(--panel); }
   .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
   @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; } }
   footer { max-width: 1080px; margin: 56px auto 0; padding: 22px 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -127,7 +127,7 @@
       <p class="note" id="dnote" style="margin-top:6px"></p>
     </div>
   </div>
-  <p class="note">These clips are synthetic: we rendered them in CARLA with a fixed roadside camera, and they are the only footage we can redistribute. The real-video sources have their own licences, so their footage is not shown; the same pipeline runs on them in the local dashboard. Run in a browser, the demo plays the precomputed output of the model; nothing is sent anywhere.</p>
+  <p class="note">These clips are synthetic: we rendered them in CARLA with a fixed roadside camera, so we can share the full video. The same pipeline runs on real footage in the local dashboard; see the real frames in <a href="#benchmark">Benchmark</a>. Run in a browser, the demo plays the precomputed output of the model; nothing is sent anywhere.</p>
 </section>
 
 <section id="problem">
@@ -166,7 +166,23 @@
     <figure><img src="img/carla_0013.jpg" alt="Synthetic CARLA render: loss of control in rain at night" loading="lazy"><figcaption>Loss of control · rain, night</figcaption></figure>
     <figure><img src="img/carla_0008.jpg" alt="Synthetic CARLA render: rear-end collision on a cloudy day" loading="lazy"><figcaption>Rear-end · cloudy</figcaption></figure>
   </div>
-  <p class="note">Frames from the real sources are not reproduced here, because their licences restrict redistribution. Follow the links in <a href="#data">Data</a> to view them at the source.</p>
+  <h3>Real roadside footage in the benchmark</h3>
+  <p class="sub">Incident segments as the model sees them: fixed traffic cameras on highways and at intersections, by day, at night and in rain, often low resolution and with burned-in camera text.</p>
+  <div class="gallery">
+    <figure><img src="img/real_accident_3e09c1.jpg" alt="Real roadside CCTV frame from ACCIDENT: single-vehicle crash on a highway by day" loading="lazy"><figcaption>Single vehicle · highway · day</figcaption></figure>
+    <figure><img src="img/real_accident_ea48da.jpg" alt="Real roadside CCTV frame from ACCIDENT: head-on crash on a highway at night" loading="lazy"><figcaption>Head-on · highway · night</figcaption></figure>
+    <figure><img src="img/real_accident_d189e6.jpg" alt="Real roadside CCTV frame from ACCIDENT: sideswipe on a highway in rain" loading="lazy"><figcaption>Sideswipe · highway · rain</figcaption></figure>
+    <figure><img src="img/real_accident_687e98.jpg" alt="Real roadside CCTV frame from ACCIDENT: collision at a signalised intersection" loading="lazy"><figcaption>Head-on · signalised intersection</figcaption></figure>
+  </div>
+  <p class="note">ACCIDENT: L. Picek et al., “ACCIDENT: A Benchmark Dataset for Vehicle Accident Detection from Traffic Surveillance Videos,” CVPR Workshops 2026 (<a href="https://accidentbench.github.io/">accidentbench.github.io</a>). Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; these frames are shared under the same licence.</p>
+  <div class="gallery">
+    <figure><img src="img/real_adewopo_49c8ec.jpg" alt="Real CCTV frame from Adewopo et al.: side-impact crash on an urban road at night" loading="lazy"><figcaption>Side impact · urban · night</figcaption></figure>
+    <figure><img src="img/real_adewopo_9d6a26.jpg" alt="Real CCTV frame from Adewopo et al.: side-impact crash at an intersection at dusk" loading="lazy"><figcaption>Side impact · intersection · dusk</figcaption></figure>
+    <figure><img src="img/real_adewopo_d81a17.jpg" alt="Real CCTV frame from Adewopo et al.: front-end crash on a highway" loading="lazy"><figcaption>Front-end · highway</figcaption></figure>
+    <figure><img src="img/real_adewopo_af1d2a.jpg" alt="Real CCTV frame from Adewopo et al.: side-impact crash at a junction" loading="lazy"><figcaption>Side impact · junction</figcaption></figure>
+  </div>
+  <p class="note">Adewopo et al.: V. Adewopo et al., “Traffic Accident Detection Video Dataset for AI-Driven Computer Vision Systems in Smart City Transportation,” IEEE DataPort, <a href="https://doi.org/10.21227/tjtg-nz28">doi:10.21227/tjtg-nz28</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p class="note">Each image is one frame taken at the annotated crash time, resized to 640 px wide and with black borders cropped; nothing else is changed. Labels are the source datasets’ own. The other sources’ licences do not clearly allow redistribution, so their footage is not shown; follow the links in <a href="#data">Data</a>.</p>
 </section>
 
 <section id="method">
