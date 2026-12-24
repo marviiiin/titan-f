@@ -1,0 +1,87 @@
+{
+ "sources": {
+  "accid3nd": {
+   "name": "TUM Traffic Accid3nD",
+   "incident": 33,
+   "split_test": 33,
+   "hours": 1.09
+  },
+  "accident": {
+   "name": "ACCIDENT",
+   "incident": 1829,
+   "split_test": 321,
+   "hours": 7.71,
+   "normal": 428,
+   "split_train": 1596,
+   "split_val": 340
+  },
+  "adewopo": {
+   "name": "Adewopo et al.",
+   "normal": 234,
+   "split_test": 85,
+   "hours": 0.7,
+   "incident": 252,
+   "split_train": 326,
+   "split_val": 75
+  },
+  "aicity": {
+   "name": "AI City 2021 Track 4",
+   "normal": 163,
+   "split_test": 28,
+   "hours": 1.5,
+   "incident": 18,
+   "split_train": 129,
+   "split_val": 24
+  },
+  "carla": {
+   "name": "CARLA (ours, synthetic)",
+   "normal": 20,
+   "split_test": 9,
+   "hours": 0.5,
+   "incident": 37,
+   "split_train": 40,
+   "congestion": 1,
+   "split_val": 9
+  },
+  "sotad": {
+   "name": "SO-TAD",
+   "incident": 144,
+   "split_test": 170,
+   "hours": 4.04,
+   "normal": 689,
+   "split_train": 591,
+   "split_val": 72
+  },
+  "tad": {
+   "name": "TAD",
+   "incident": 203,
+   "split_test": 190,
+   "hours": 1.44,
+   "normal": 109,
+   "split_train": 77,
+   "split_val": 45
+  },
+  "tudat": {
+   "name": "TU-DAT",
+   "incident": 22,
+   "split_test": 34,
+   "hours": 0.09,
+   "normal": 12
+  },
+  "ucsd": {
+   "name": "UCSD traffic",
+   "normal": 171,
+   "split_test": 33,
+   "hours": 0.31,
+   "congestion": 46,
+   "split_train": 151,
+   "split_val": 33
+  }
+ },
+ "segments": 4411,
+ "splits": {
+  "test": 903,
+  "train": 2910,
+  "val": 598
+ }
+}
