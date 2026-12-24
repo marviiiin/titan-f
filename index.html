@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TITAN-F · Track-guided video and trajectory fusion for roadside CCTV incident detection</title>
+<title>Traffic Incident Detection from Roadside CCTV · TITAN-F</title>
 <meta name="description" content="TITAN-F fuses what each vehicle looks like with how it moves to detect traffic incidents in fixed roadside CCTV. Leak-free nine-source benchmark, results, and an alert-verification agent.">
 <style>
   :root {
@@ -71,20 +71,41 @@
   .callout { border-left: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; max-width: 900px; }
   .dl { display: inline-block; margin: 6px 8px 6px 0; padding: 8px 16px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
   .dl.ghost { background: transparent; color: var(--accent-ink); border: 1px solid var(--accent); }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 6px; }
+  .ptitle { font-size: 17px; font-style: italic; color: var(--muted); margin: -4px 0 14px; max-width: 860px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .tabs button { font: inherit; font-size: 14.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+  .demo { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .vwrap { position: relative; border-radius: 12px; overflow: hidden; background: #000; line-height: 0; }
+  .vwrap video { width: 100%; height: auto; display: block; }
+  .vwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .badge { position: absolute; top: 10px; left: 10px; line-height: 1.3; font-size: 13.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(20,20,20,.72); color: #fff; }
+  .badge.alert { background: #b3362f; }
+  .side .big { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .side .lbl { font-size: 13.5px; color: var(--muted); }
+  .side .row { display: flex; gap: 22px; margin: 4px 0 10px; }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 4px; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; aspect-ratio: 640/352; object-fit: cover; border-radius: 8px; display: block; background: var(--panel); }
+  .gallery figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr 1fr; } }
   footer { max-width: 1080px; margin: 56px auto 0; padding: 22px 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
   @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } .flow { grid-template-columns: 1fr 1fr; } .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<nav aria-label="sections"><div class="in"><b>TITAN-F</b>
-  <a href="#problem">Problem</a><a href="#benchmark">Benchmark</a><a href="#method">Method</a><a href="#results">Results</a>
+<nav aria-label="sections"><div class="in"><b>Traffic Incident Detection</b>
+  <a href="#demo">Demo</a><a href="#problem">Problem</a><a href="#benchmark">Benchmark</a><a href="#method">Method</a><a href="#results">Results</a>
   <a href="#agent">Agent</a><a href="#deployment">Deployment</a><a href="#data">Data</a></div></nav>
 
 <header>
-  <h1>Seeing and tracking the crash: track-guided video and trajectory fusion for roadside CCTV incident detection</h1>
+  <div class="eyebrow">TITAN-F</div>
+  <h1>Traffic Incident Detection from Roadside CCTV</h1>
+  <div class="ptitle">Seeing and tracking the crash: track-guided video and trajectory fusion for roadside CCTV incident detection</div>
   <p class="lede">TITAN-F looks at each vehicle twice, once as pixels along its tracked path and once as a trajectory, and fuses the two per vehicle to decide whether a fixed traffic camera is showing normal traffic, congestion or an incident.</p>
   <div class="byline">Marvin Osei-Kuffour · University of South Florida · CGN 6933 AI in Mobility, Fall 2026 · work in progress</div>
-  <div class="pills"><a href="#data">Benchmark annotations</a><a href="#results">Results</a><a href="#agent">Alert-verification agent</a></div>
+  <div class="pills"><a href="#demo">Watch the demo</a><a href="#data">Benchmark annotations</a><a href="#results">Results</a><a href="#agent">Alert-verification agent</a></div>
   <div class="stats" role="list">
     <div class="stat" role="listitem"><b>0.898</b><span>test macro-F1, mean of 3 seeds (±0.027)</span></div>
     <div class="stat" role="listitem"><b>0.926</b><span>incident AUROC on the test split</span></div>
@@ -92,6 +113,22 @@
     <div class="stat" role="listitem"><b>57%</b><span>of test false alarms removed by the agent, 95% of incidents kept</span></div>
   </div>
 </header>
+
+<section id="demo">
+  <h2>Demo: the model on held-out clips</h2>
+  <p class="sub">The deployed TITAN-F checkpoint run end to end (tracking, windows, fusion, threshold) on three test-split clips that were never used for training or model selection. Boxes are the tracker's vehicles; the chart is the model's P(incident), one score every 2.5 s over the last 12.5 s of video.</p>
+  <div class="tabs" id="dtabs" role="group" aria-label="demo clip"></div>
+  <div class="demo">
+    <div class="vwrap"><video id="dv" muted playsinline controls preload="metadata"></video><canvas id="dc"></canvas><div class="badge" id="db">waiting for 12.5 s of video</div></div>
+    <div class="side">
+      <div class="row"><div><div class="big" id="dp">–</div><div class="lbl">P(incident) now</div></div>
+        <div><div class="big" id="dn">–</div><div class="lbl">vehicles in frame</div></div></div>
+      <div class="chart" id="dchart"></div>
+      <p class="note" id="dnote" style="margin-top:6px"></p>
+    </div>
+  </div>
+  <p class="note">These clips are synthetic: we rendered them in CARLA with a fixed roadside camera, and they are the only footage we can redistribute. The real-video sources have their own licences, so their footage is not shown; the same pipeline runs on them in the local dashboard. Run in a browser, the demo plays the precomputed output of the model; nothing is sent anywhere.</p>
+</section>
 
 <section id="problem">
   <h2>Problem</h2>
@@ -117,6 +154,19 @@
       <tr class="us"><td>Total</td><td>3,900</td><td>17.39</td><td>1,826</td><td>47</td><td>2,538</td><td class="l">train 2,910 · val 598 · test 903</td></tr>
     </tbody></table></div>
   <p class="note">Segments, not videos, are counted in the class columns. ACCIDENT clips are cut at the annotated crash time into a pre-crash normal segment and an incident segment [t<sub>c</sub>−1, t<sub>c</sub>+15] s; UCSD “heavy” clips are congestion and “light” clips normal (“medium” excluded). Every video was audited for readability, frozen frames and moving or zooming cameras; Adewopo et al. was filtered from 5,690 clips to 486 segments (moving cameras, dash-cams and duplicates removed). We found TAD clips re-distributed inside ACCIDENT and removed the duplicates before splitting.</p>
+  <h3>Synthetic incidents we rendered (CARLA)</h3>
+  <p class="sub">58 clips from a fixed roadside camera 10–22 m above a highway, with randomised camera pose, traffic density, weather and time of day. They add incident types and conditions that are rare in the real sources; the ablation removing them costs 0.016 macro-F1.</p>
+  <div class="gallery">
+    <figure><img src="img/carla_0029.jpg" alt="Synthetic CARLA render: multi-vehicle pile-up on a highway at sunset" loading="lazy"><figcaption>Pile-up · sunset</figcaption></figure>
+    <figure><img src="img/carla_0003.jpg" alt="Synthetic CARLA render: loss of control at night" loading="lazy"><figcaption>Loss of control · night</figcaption></figure>
+    <figure><img src="img/carla_0011.jpg" alt="Synthetic CARLA render: sideswipe at dusk" loading="lazy"><figcaption>Sideswipe · dusk</figcaption></figure>
+    <figure><img src="img/carla_0006.jpg" alt="Synthetic CARLA render: vehicle stalled on the shoulder in winter light" loading="lazy"><figcaption>Stalled on shoulder · grey winter</figcaption></figure>
+    <figure><img src="img/carla_0028.jpg" alt="Synthetic CARLA render: rear-end collision at sunset" loading="lazy"><figcaption>Rear-end · sunset</figcaption></figure>
+    <figure><img src="img/carla_0022.jpg" alt="Synthetic CARLA render: vehicle stalled in a live lane at night" loading="lazy"><figcaption>Stalled in lane · night</figcaption></figure>
+    <figure><img src="img/carla_0013.jpg" alt="Synthetic CARLA render: loss of control in rain at night" loading="lazy"><figcaption>Loss of control · rain, night</figcaption></figure>
+    <figure><img src="img/carla_0008.jpg" alt="Synthetic CARLA render: rear-end collision on a cloudy day" loading="lazy"><figcaption>Rear-end · cloudy</figcaption></figure>
+  </div>
+  <p class="note">Frames from the real sources are not reproduced here, because their licences restrict redistribution. Follow the links in <a href="#data">Data</a> to view them at the source.</p>
 </section>
 
 <section id="method">
@@ -291,6 +341,57 @@ bars(document.getElementById("c-main"), MAIN, { min: .5, max: 1, step: .1, err: 
   label: "test macro-F1 by model, mean of 3 seeds", tip: r => `<b>${r[0]}</b><br>macro-F1 <b>${r[1].toFixed(3)} ± ${r[2].toFixed(3)}</b><br>incident AUROC <b>${r[3].toFixed(3)}</b>` });
 bars(document.getElementById("c-loso"), LOSO, { min: 0, max: 1, step: .2, ref: .898, refLabel: "random split 0.898", allAccent: true,
   label: "macro-F1 when a source is held out", tip: r => `<b>held out: ${r[0]}</b><br>macro-F1 <b>${r[1].toFixed(3)}</b><br>incident AUROC <b>${r[2].toFixed(3)}</b>` });
+
+// ---- demo: video + tracker boxes + P(incident) timeline, all precomputed by the deployed model
+(async () => {
+  const D = await (await fetch("demo/demos.json")).json();
+  const v = document.getElementById("dv"), cv = document.getElementById("dc"), cx = cv.getContext("2d");
+  const badge = document.getElementById("db"), tabs = document.getElementById("dtabs");
+  let cur = null, TR = {}, chart = null;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function drawChart(d) {
+    const W = 420, H = 210, m = { l: 34, r: 10, t: 12, b: 26 }, T = d.dur;
+    const X = t => m.l + (W - m.l - m.r) * t / T, Y = p => m.t + (H - m.t - m.b) * (1 - p);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="P(incident) over time for ${d.title}">`;
+    s += `<rect x="${X(0)}" y="${m.t}" width="${X(12.5) - X(0)}" height="${H - m.t - m.b}" fill="var(--grid)" opacity=".7"/>`;
+    s += `<text x="${X(6.25)}" y="${H - m.b - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">first 12.5 s: no score yet</text>`;
+    for (const g of [0, .5, 1]) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(g) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${g}</text>`;
+    for (let t = 0; t <= T; t += 10) s += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${t} s</text>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(d.threshold)}" y2="${Y(d.threshold)}" stroke="var(--bad)" stroke-dasharray="4 3"/>`;
+    s += `<text x="${W - m.r}" y="${Y(d.threshold) + 14}" text-anchor="end" font-size="11" fill="var(--bad)">alert threshold ${d.threshold.toFixed(2)}</text>`;
+    s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${d.runs.map(r => `${X(r.t).toFixed(1)},${Y(r.p[2]).toFixed(1)}`).join(" ")}"/>`;
+    for (const r of d.runs) s += `<circle cx="${X(r.t)}" cy="${Y(r.p[2])}" r="${r.p[2] > d.threshold ? 4.5 : 3.5}" fill="${r.p[2] > d.threshold ? "var(--bad)" : "var(--accent)"}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    s += `<line id="dph" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" opacity=".55"/></svg>`;
+    document.getElementById("dchart").innerHTML = s; chart = { X };
+    document.getElementById("dchart").onclick = ev => { const b = ev.currentTarget.getBoundingClientRect(); const t = ((ev.clientX - b.left) / b.width * W - m.l) / (W - m.l - m.r) * T; v.currentTime = Math.max(0, Math.min(T, t)); v.play(); };
+    const first = d.runs.find(r => r.p[2] > d.threshold);
+    document.getElementById("dnote").textContent = first ? `Peak P(incident) ${d.max_p.toFixed(3)}; first alert at ${first.t.toFixed(1)} s of video. Click the chart to jump.` : `No score crosses the threshold (peak ${d.max_p.toFixed(3)}).`;
+  }
+  function frame() {
+    if (!cur) return;
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
+    const t = v.currentTime, k = Math.floor(t * 10 + 1e-6), boxes = TR[k] || [];
+    let r = null; for (const x of cur.runs) if (x.t <= t + 1e-6) r = x;
+    const al = r && r.p[2] > cur.threshold;
+    cx.lineWidth = 2; cx.strokeStyle = al ? "#ff6b5e" : "#5fb3ff";
+    for (const b of boxes) cx.strokeRect(b[1] * w, b[2] * h, (b[3] - b[1]) * w, (b[4] - b[2]) * h);
+    badge.textContent = r ? (al ? "⚠ INCIDENT ALERT" : "normal") : "waiting for 12.5 s of video";
+    badge.className = "badge" + (al ? " alert" : "");
+    document.getElementById("dp").textContent = r ? r.p[2].toFixed(2) : "–";
+    document.getElementById("dn").textContent = boxes.length;
+    const ph = document.getElementById("dph"); if (ph && chart) { const x = chart.X(Math.min(t, cur.dur)); ph.setAttribute("x1", x); ph.setAttribute("x2", x); }
+    requestAnimationFrame(frame);
+  }
+  async function pick(i) {
+    cur = null; const d = D[i];
+    [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    TR = await (await fetch(d.tracks)).json(); v.src = d.video; drawChart(d); cur = d; requestAnimationFrame(frame);
+  }
+  D.forEach((d, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = d.title; b.onclick = () => pick(i); tabs.appendChild(b); });
+  pick(0);
+})();
 </script>
 </body>
 </html>
